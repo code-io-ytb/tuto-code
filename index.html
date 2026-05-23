@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mon Chatbot</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    #chat {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 12px;
+      height: 400px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      background: #f9f9f9;
+    }
+    #chat p { margin: 6px 0; }
+    .msg-toi { color: #1a1a1a; }
+    .msg-ia  { color: #0057b7; }
+    .msg-err { color: red; }
+    #zone-saisie {
+      display: flex;
+      gap: 8px;
+    }
+    #saisie {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    #bouton {
+      padding: 8px 16px;
+      background: #0057b7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    #bouton:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+ 
+  <h1>Mon Chatbot IA</h1>
+  <div id="chat"></div>
+  <div id="zone-saisie">
+    <input id="saisie" type="text" placeholder="Écris ton message..." />
+    <button id="bouton">Envoyer</button>
+  </div>
+ 
+  <script>
+ 
+    const CLE_API = "ta clé api "; // ← mets ta clé Groq ici (console.groq.com)
+ 
+    const zoneChat      = document.getElementById("chat");
+    const champSaisie   = document.getElementById("saisie");
+    const boutonEnvoyer = document.getElementById("bouton");
+ 
+    let historique = [];
+ 
+    boutonEnvoyer.addEventListener("click", envoyer);
+    champSaisie.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") envoyer();
+    });
+ 
+    async function envoyer() {
+      const texteUtilisateur = champSaisie.value.trim();
+      if (texteUtilisateur === "") return;
+ 
+      boutonEnvoyer.disabled = true;
+      champSaisie.disabled   = true;
+ 
+      ajouterMessage("Toi", texteUtilisateur, "msg-toi");
+      champSaisie.value = "";
+ 
+      historique.push({ role: "user", content: texteUtilisateur });
+ 
+      const paragrapheAttente = document.createElement("p");
+      paragrapheAttente.textContent = "IA : En train de répondre...";
+      paragrapheAttente.className = "msg-ia";
+      zoneChat.appendChild(paragrapheAttente);
+      zoneChat.scrollTop = zoneChat.scrollHeight;
+ 
+      const reponse = await appelAPI();
+ 
+      zoneChat.removeChild(paragrapheAttente);
+ 
+      if (reponse.erreur) {
+        ajouterMessage("Erreur", reponse.message, "msg-err");
+      } else {
+        ajouterMessage("IA", reponse.message, "msg-ia");
+        historique.push({ role: "assistant", content: reponse.message });
+      }
+ 
+      boutonEnvoyer.disabled = false;
+      champSaisie.disabled   = false;
+      champSaisie.focus();
+    }
+ 
+    async function appelAPI() {
+      try {
+        const reponseHTTP = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + CLE_API
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: historique
+          })
+        });
+ 
+        if (!reponseHTTP.ok) {
+          const erreur = await reponseHTTP.json().catch(() => ({}));
+          const message = erreur?.error?.message || "Erreur HTTP " + reponseHTTP.status;
+          return { erreur: true, message };
+        }
+ 
+        const donnees = await reponseHTTP.json();
+        const texte   = donnees.choices[0].message.content;
+        return { erreur: false, message: texte };
+ 
+      } catch (e) {
+        return { erreur: true, message: e.message };
+      }
+    }
+ 
+    function ajouterMessage(qui, texte, classe) {
+      const p = document.createElement("p");
+      p.textContent = qui + " : " + texte;
+      p.className = classe;
+      zoneChat.appendChild(p);
+      zoneChat.scrollTop = zoneChat.scrollHeight;
+    }
+ 
+  </script>
+</body>
+</html>
