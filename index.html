@@ -2,148 +2,411 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Mon Chatbot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mon Super Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+
+  <!-- =============================================
+       PARTIE 2 : L'APPARENCE ET LE STYLE
+       ============================================= -->
   <style>
+
+    /* --- Fond de page et police globale --- */
     body {
-      font-family: sans-serif;
-      max-width: 600px;
-      margin: 40px auto;
-      padding: 0 16px;
-    }
-    #chat {
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      padding: 12px;
-      height: 400px;
-      overflow-y: auto;
-      margin-bottom: 12px;
-      background: #f9f9f9;
-    }
-    #chat p { margin: 6px 0; }
-    .msg-toi { color: #1a1a1a; }
-    .msg-ia  { color: #0057b7; }
-    .msg-err { color: red; }
-    #zone-saisie {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background-color: #eef3fb;
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1rem;
     }
-    #saisie {
-      flex: 1;
-      padding: 8px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 1rem;
+
+    /* --- Titre principal --- */
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #1a2e5a;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      letter-spacing: -0.5px;
     }
-    #bouton {
-      padding: 8px 16px;
-      background: #0057b7;
+
+    /* --- Boite quiz : carte centrée avec bords arrondis et ombre --- */
+    #boite-quiz {
+      background-color: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(30, 60, 140, 0.13);
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* --- Texte de la question --- */
+    #texte-question {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1a2e5a;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    /* --- Zone des boutons réponses --- */
+    #zone-boutons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* --- Boutons de réponses : fond bleu, texte blanc --- */
+    .bouton-reponse {
+      background-color: #2563eb;
       color: white;
       border: none;
-      border-radius: 6px;
-      cursor: pointer;
+      border-radius: 12px;
+      padding: 0.9rem 1.25rem;
+      font-family: 'Nunito', sans-serif;
       font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
     }
-    #bouton:disabled {
-      background: #aaa;
-      cursor: not-allowed;
+
+    /* --- Effet de survol : couleur qui s'assombrit légèrement --- */
+    .bouton-reponse:hover {
+      background-color: #1d4ed8;
+      transform: translateY(-2px);
     }
+
+    /* --- Bonne réponse → vert --- */
+    .bouton-reponse.correct {
+      background-color: #16a34a;
+    }
+
+    /* --- Mauvaise réponse → rouge --- */
+    .bouton-reponse.incorrect {
+      background-color: #dc2626;
+    }
+
+    .bouton-reponse:disabled {
+      cursor: default;
+      transform: none;
+    }
+
+    /* --- Barre de progression --- */
+    .barre-progression-fond {
+      background: #e2e8f0;
+      border-radius: 99px;
+      height: 8px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .barre-progression-remplissage {
+      height: 100%;
+      background: #2563eb;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* --- Compteur de question --- */
+    .compteur {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    /* === RÈGLE VISUELLE : cacher les éléments pas encore visibles === */
+    .cache {
+      display: none;
+    }
+
+    /* --- Zone résultat (cachée au début) --- */
+    #zone-resultat {
+      background-color: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(30, 60, 140, 0.13);
+      padding: 3rem 2rem;
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+    }
+
+    .emoji-resultat {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    #zone-resultat h2 {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #1a2e5a;
+      margin-bottom: 0.5rem;
+    }
+
+    #texte-score {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: #2563eb;
+      margin: 0.5rem 0;
+    }
+
+    #message-resultat {
+      color: #64748b;
+      font-size: 1rem;
+      margin: 1rem 0 2rem;
+      line-height: 1.6;
+    }
+
+    /* --- Bouton recommencer --- */
+    #bouton-recommencer {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0.9rem 2rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    #bouton-recommencer:hover {
+      background-color: #1d4ed8;
+      transform: translateY(-2px);
+    }
+
   </style>
 </head>
 <body>
- 
-  <h1>Mon Chatbot IA</h1>
-  <div id="chat"></div>
-  <div id="zone-saisie">
-    <input id="saisie" type="text" placeholder="Écris ton message..." />
-    <button id="bouton">Envoyer</button>
+
+  <!-- =============================================
+       PARTIE 1 : LA STRUCTURE VISIBLE
+       ============================================= -->
+
+  <!-- Titre principal -->
+  <h1> Mon Super Quiz</h1>
+
+  <!-- Boite quiz : zone de jeu principale -->
+  <div id="boite-quiz">
+    <div class="compteur" id="compteur">Question 1 / 5</div>
+
+    <!-- Barre de progression -->
+    <div class="barre-progression-fond">
+      <div class="barre-progression-remplissage" id="barre-progression" style="width: 0%"></div>
+    </div>
+
+    <!-- Texte de la question (rempli par JavaScript) -->
+    <div id="texte-question"></div>
+
+    <!-- Zone des boutons réponses (remplie par JavaScript) -->
+    <div id="zone-boutons"></div>
   </div>
- 
+
+  <!-- Zone résultat : cachée au début, s'affiche à la fin -->
+  <!-- On utilise la classe "cache" pour la masquer -->
+  <div id="zone-resultat" class="cache">
+    <div class="emoji-resultat" id="emoji-resultat"></div>
+    <h2>Quiz terminé !</h2>
+    <div id="texte-score"></div>
+    <p id="message-resultat"></p>
+    <button id="bouton-recommencer" onclick="recommencer()">↩ Recommencer</button>
+  </div>
+
+
+  <!-- =============================================
+       PARTIE 3 : LES QUESTIONS MODIFIABLES
+       ============================================= -->
+  <!-- =============================================
+       PARTIE 4 : LE CODE JAVASCRIPT
+       ============================================= -->
   <script>
- 
-    const CLE_API = "ta clé api "; // ← mets ta clé Groq ici (console.groq.com)
- 
-    const zoneChat      = document.getElementById("chat");
-    const champSaisie   = document.getElementById("saisie");
-    const boutonEnvoyer = document.getElementById("bouton");
- 
-    let historique = [];
- 
-    boutonEnvoyer.addEventListener("click", envoyer);
-    champSaisie.addEventListener("keydown", function(e) {
-      if (e.key === "Enter") envoyer();
-    });
- 
-    async function envoyer() {
-      const texteUtilisateur = champSaisie.value.trim();
-      if (texteUtilisateur === "") return;
- 
-      boutonEnvoyer.disabled = true;
-      champSaisie.disabled   = true;
- 
-      ajouterMessage("Toi", texteUtilisateur, "msg-toi");
-      champSaisie.value = "";
- 
-      historique.push({ role: "user", content: texteUtilisateur });
- 
-      const paragrapheAttente = document.createElement("p");
-      paragrapheAttente.textContent = "IA : En train de répondre...";
-      paragrapheAttente.className = "msg-ia";
-      zoneChat.appendChild(paragrapheAttente);
-      zoneChat.scrollTop = zoneChat.scrollHeight;
- 
-      const reponse = await appelAPI();
- 
-      zoneChat.removeChild(paragrapheAttente);
- 
-      if (reponse.erreur) {
-        ajouterMessage("Erreur", reponse.message, "msg-err");
+
+    // -----------------------------------------------
+    // PARTIE 3 : La liste des questions
+    // C'est la seule chose à modifier pour changer le quiz !
+    // Chaque question contient :
+    //   - le texte de la question
+    //   - la liste des réponses possibles
+    //   - l'index de la bonne réponse (0 = première, 1 = deuxième...)
+    // -----------------------------------------------
+    const mes_questions = [
+      {
+        texte: "Quelle balise HTML sert à créer un lien cliquable ?",
+        reponses: ["<link>", "<a>", "<href>", "<url>"],
+        bonne_reponse: 1
+      },
+      {
+        texte: "Quelle propriété CSS change la couleur du texte ?",
+        reponses: ["background-color", "font-size", "color", "border"],
+        bonne_reponse: 2
+      },
+      {
+        texte: "Comment appelle-t-on la boîte invisible qui entoure chaque élément HTML ?",
+        reponses: ["Le cadre", "Le box model", "Le container", "Le wrapper"],
+        bonne_reponse: 1
+      },
+      {
+        texte: "Quel mot-clé JavaScript permet de créer une variable qui ne changera jamais ?",
+        reponses: ["var", "let", "const", "fix"],
+        bonne_reponse: 2
+      },
+      {
+        texte: "Que signifie HTML ?",
+        reponses: [
+          "HyperText Markup Language",
+          "High Tech Modern Layout",
+          "HyperText Modern Links",
+          "Hyper Transfer Markup Language"
+        ],
+        bonne_reponse: 0
+      }
+    ];
+
+    // -----------------------------------------------
+    // PARTIE 4 : Les deux variables principales
+    // -----------------------------------------------
+    let index_question_actuelle = 0;  // On commence à la question 0 (= la première)
+    let score = 0;                    // Score qui garde en mémoire les bonnes réponses
+
+    // -----------------------------------------------
+    // Fonction : afficher_question
+    // Elle efface l'écran et dessine la nouvelle question
+    // -----------------------------------------------
+    function afficher_question() {
+      const question = mes_questions[index_question_actuelle];
+
+      // Mettre à jour le compteur et la barre de progression
+      document.getElementById('compteur').textContent =
+        `Question ${index_question_actuelle + 1} / ${mes_questions.length}`;
+
+      const pourcentage = (index_question_actuelle / mes_questions.length) * 100;
+      document.getElementById('barre-progression').style.width = pourcentage + '%';
+
+      // Afficher le texte de la question
+      document.getElementById('texte-question').textContent = question.texte;
+
+      // Effacer les anciens boutons
+      const zone_boutons = document.getElementById('zone-boutons');
+      zone_boutons.innerHTML = '';
+
+      // Créer un bouton pour chaque réponse possible
+      question.reponses.forEach(function(reponse, index) {
+        const bouton = document.createElement('button');
+        bouton.className = 'bouton-reponse';
+        bouton.textContent = reponse;
+
+        // Quand on clique, on vérifie la réponse
+        bouton.onclick = function() {
+          verifier_reponse(index);
+        };
+
+        zone_boutons.appendChild(bouton);
+      });
+    }
+
+    // -----------------------------------------------
+    // Fonction : verifier_reponse
+    // Elle compare le choix de l'utilisateur avec la bonne réponse
+    // -----------------------------------------------
+    function verifier_reponse(index_choisi) {
+      const question = mes_questions[index_question_actuelle];
+      const tous_les_boutons = document.querySelectorAll('.bouton-reponse');
+
+      // Désactiver tous les boutons pour éviter les double-clics
+      tous_les_boutons.forEach(function(bouton) {
+        bouton.disabled = true;
+      });
+
+      // Colorier le bouton en vert (correct) ou rouge (incorrect)
+      if (index_choisi === question.bonne_reponse) {
+        tous_les_boutons[index_choisi].classList.add('correct');
+        score = score + 1; // Si c'est correct, le score augmente de 1
       } else {
-        ajouterMessage("IA", reponse.message, "msg-ia");
-        historique.push({ role: "assistant", content: reponse.message });
+        tous_les_boutons[index_choisi].classList.add('incorrect');
+        tous_les_boutons[question.bonne_reponse].classList.add('correct');
       }
- 
-      boutonEnvoyer.disabled = false;
-      champSaisie.disabled   = false;
-      champSaisie.focus();
-    }
- 
-    async function appelAPI() {
-      try {
-        const reponseHTTP = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + CLE_API
-          },
-          body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            messages: historique
-          })
-        });
- 
-        if (!reponseHTTP.ok) {
-          const erreur = await reponseHTTP.json().catch(() => ({}));
-          const message = erreur?.error?.message || "Erreur HTTP " + reponseHTTP.status;
-          return { erreur: true, message };
+
+      // Passer à la question suivante après un court délai
+      setTimeout(function() {
+        index_question_actuelle = index_question_actuelle + 1;
+
+        // S'il reste des questions, on relance l'affichage
+        if (index_question_actuelle < mes_questions.length) {
+          afficher_question();
+
+        // Si c'était la dernière question, on affiche le résultat
+        } else {
+          afficher_resultat();
         }
- 
-        const donnees = await reponseHTTP.json();
-        const texte   = donnees.choices[0].message.content;
-        return { erreur: false, message: texte };
- 
-      } catch (e) {
-        return { erreur: true, message: e.message };
+      }, 900);
+    }
+
+    // -----------------------------------------------
+    // Fonction : afficher_resultat
+    // Elle cache la boite de jeu et affiche le score final
+    // -----------------------------------------------
+    function afficher_resultat() {
+      // Cacher la boite de jeu
+      document.getElementById('boite-quiz').classList.add('cache');
+
+      // Afficher la zone résultat
+      const zone_resultat = document.getElementById('zone-resultat');
+      zone_resultat.classList.remove('cache');
+
+      // Afficher le score, par exemple : 3 sur 5
+      document.getElementById('texte-score').textContent =
+        score + ' / ' + mes_questions.length;
+
+      // Choisir le message et l'emoji selon le score
+      let emoji, message;
+      const ratio = score / mes_questions.length;
+
+      if (ratio === 1) {
+        ;
+        message = 'Parfait ! Tu as tout bon. Tu maîtrises le sujet comme un chef !';
+      } else if (ratio >= 0.6) {
+        ;
+        message = 'Bien joué ! Tu t\'en sors bien, encore un peu de pratique et tu seras au top.';
+      } else if (ratio >= 0.4) {
+        ;
+        message = 'Pas mal ! Quelques révisions et tu vas y arriver, continue comme ça.';
+      } else {
+        ;
+        message = 'Continue à t\'entraîner, chaque erreur est une leçon. Tu vas progresser !';
       }
+
+      document.getElementById('emoji-resultat').textContent = emoji;
+      document.getElementById('message-resultat').textContent = message;
     }
- 
-    function ajouterMessage(qui, texte, classe) {
-      const p = document.createElement("p");
-      p.textContent = qui + " : " + texte;
-      p.className = classe;
-      zoneChat.appendChild(p);
-      zoneChat.scrollTop = zoneChat.scrollHeight;
+
+    // -----------------------------------------------
+    // Fonction : recommencer
+    // Remet les variables à zéro et relance le quiz
+    // -----------------------------------------------
+    function recommencer() {
+      index_question_actuelle = 0;
+      score = 0;
+
+      document.getElementById('zone-resultat').classList.add('cache');
+      document.getElementById('boite-quiz').classList.remove('cache');
+      document.getElementById('barre-progression').style.width = '0%';
+
+      afficher_question();
     }
- 
+
+    // -----------------------------------------------
+    // Lancement du quiz au chargement de la page
+    // -----------------------------------------------
+    afficher_question();
+
   </script>
 </body>
 </html>
