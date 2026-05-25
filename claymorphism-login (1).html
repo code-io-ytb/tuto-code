@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Claymorphism</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #dbeafe;
+  --bg-shadow-dark: #b0c4de;
+  --bg-shadow-light: #ffffff;
+  --card-bg: #e0f2fe;
+  --accent: #38bdf8;
+  --accent-dark: #0284c7;
+  --text-primary: #0c4a6e;
+  --text-muted: #4a7fa5;
+  --clay-shadow:
+    10px 10px 24px var(--bg-shadow-dark),
+    -10px -10px 24px var(--bg-shadow-light),
+    inset 6px 6px 14px rgba(255,255,255,0.75),
+    inset -6px -6px 14px rgba(3,105,161,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+/* ── Card principale centree ── */
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card-bg);
+  border-radius: 36px;
+  padding: 2.8rem 2.5rem;
+  box-shadow: var(--clay-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── En-tete ── */
+.card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+
+.form-title {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.title-icon {
+  width: 44px; height: 44px;
+  border-radius: 16px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow:
+    5px 5px 12px #82c5e0,
+    -5px -5px 12px #ffffff,
+    inset 3px 3px 8px rgba(255,255,255,0.45),
+    inset -3px -3px 8px rgba(0,0,0,0.15);
+}
+
+.title-icon .material-icons-round {
+  font-size: 22px;
+  color: #fff;
+}
+
+.form-sub {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ── Label ── */
+.field-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ── Input clay (creux) ── */
+.input-wrap { position: relative; }
+
+.clay-input {
+  width: 100%;
+  padding: 0.9rem 1rem 0.9rem 2.9rem;
+  border-radius: 18px;
+  border: none;
+  background: var(--card-bg);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  outline: none;
+  box-shadow:
+    inset 6px 6px 12px var(--bg-shadow-dark),
+    inset -6px -6px 12px var(--bg-shadow-light);
+  transition: box-shadow 0.25s;
+}
+.clay-input::placeholder { color: #90b8d0; font-weight: 600; }
+.clay-input:focus {
+  box-shadow:
+    inset 6px 6px 14px #8ab5d0,
+    inset -6px -6px 14px #ffffff,
+    0 0 0 3px rgba(56,189,248,0.28);
+}
+
+.input-icon-left {
+  position: absolute;
+  left: 0.9rem; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 20px;
+  pointer-events: none;
+}
+
+.input-icon-right {
+  position: absolute;
+  right: 0.9rem; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 20px;
+  cursor: pointer;
+  user-select: none;
+  padding-right: 1rem;
+}
+
+.clay-input.has-right { padding-right: 3rem; }
+
+/* ── Row remember / forgot ── */
+.row-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -0.1rem;
+}
+
+.check-label {
+  display: flex; align-items: center; gap: 0.55rem;
+  font-size: 0.82rem; font-weight: 700; color: var(--text-muted);
+  cursor: pointer;
+}
+.clay-check {
+  width: 22px; height: 22px;
+  border-radius: 8px;
+  border: none;
+  background: var(--card-bg);
+  box-shadow:
+    inset 4px 4px 8px var(--bg-shadow-dark),
+    inset -4px -4px 8px var(--bg-shadow-light);
+  appearance: none;
+  cursor: pointer;
+  position: relative;
+  transition: box-shadow 0.2s, background 0.2s;
+  flex-shrink: 0;
+}
+.clay-check:checked {
+  background: var(--accent);
+  box-shadow:
+    inset 4px 4px 8px rgba(0,0,0,0.2),
+    inset -4px -4px 8px rgba(255,255,255,0.3);
+}
+.clay-check:checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+
+.forgot {
+  font-size: 0.82rem; font-weight: 700;
+  color: var(--accent-dark);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 0.25rem;
+  transition: color 0.2s;
+}
+.forgot:hover { color: var(--accent); }
+.forgot .material-icons-round { font-size: 15px; }
+
+/* ── Bouton CTA ── */
+.clay-btn {
+  width: 100%;
+  padding: 1rem;
+  border-radius: 22px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  box-shadow:
+    8px 8px 18px #82c5e0,
+    -8px -8px 18px #ffffff,
+    inset 4px 4px 10px rgba(255,255,255,0.4),
+    inset -4px -4px 10px rgba(0,0,0,0.15);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.clay-btn .material-icons-round { font-size: 20px; }
+.clay-btn:hover {
+  box-shadow:
+    10px 10px 22px #70b8d8,
+    -10px -10px 22px #ffffff,
+    inset 4px 4px 10px rgba(255,255,255,0.45),
+    inset -4px -4px 10px rgba(0,0,0,0.18);
+  transform: translateY(-2px);
+}
+.clay-btn:active {
+  box-shadow:
+    inset 6px 6px 14px rgba(0,0,0,0.2),
+    inset -6px -6px 14px rgba(255,255,255,0.25);
+  transform: translateY(0);
+}
+
+/* ── Signup ── */
+.signup-txt {
+  text-align: center;
+  font-size: 0.84rem; font-weight: 700;
+  color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center; gap: 0.3rem;
+}
+.signup-txt a {
+  color: var(--accent-dark); font-weight: 800;
+  text-decoration: none;
+  display: flex; align-items: center; gap: 0.2rem;
+}
+.signup-txt a:hover { color: var(--accent); }
+.signup-txt .material-icons-round { font-size: 16px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  top: 1.5rem; right: 1.5rem;
+  background: var(--card-bg);
+  border-radius: 22px;
+  padding: 0.85rem 1.2rem;
+  display: flex; align-items: center; gap: 0.8rem;
+  box-shadow: var(--clay-shadow);
+  font-size: 0.85rem; font-weight: 700; color: var(--text-primary);
+  z-index: 999;
+  transform: translateX(130%);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 240px;
+}
+.toast.show { transform: translateX(0); }
+.toast-icon {
+  width: 36px; height: 36px; border-radius: 13px;
+  background: #bbf7d0;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow:
+    4px 4px 10px #8dd4ae,
+    -4px -4px 10px #ffffff,
+    inset 2px 2px 6px rgba(255,255,255,0.6),
+    inset -2px -2px 6px rgba(0,0,0,0.08);
+}
+.toast-icon .material-icons-round { font-size: 20px; color: #059669; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-7px); }
+  40%       { transform: translateX(7px); }
+  60%       { transform: translateX(-5px); }
+  80%       { transform: translateX(5px); }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-icon">
+    <span class="material-icons-round">check_circle</span>
+  </div>
+  <div>
+    <div>Connexion reussie</div>
+    <div style="font-size:0.73rem;color:var(--text-muted);margin-top:2px">Bienvenue sur votre espace</div>
+  </div>
+</div>
+
+<!-- Card login unique centree -->
+<div class="login-card">
+
+  <div class="card-header">
+    <div class="form-title">
+      <div class="title-icon">
+        <span class="material-icons-round">lock_open</span>
+      </div>
+      Bon retour
+    </div>
+    <p class="form-sub">Connectez-vous a votre compte</p>
+  </div>
+
+  <!-- Email -->
+  <div>
+    <label class="field-label">Adresse e-mail</label>
+    <div class="input-wrap">
+      <span class="material-icons-round input-icon-left">mail</span>
+      <input type="email" class="clay-input" placeholder="vous@exemple.fr" id="email-input" />
+    </div>
+  </div>
+
+  <!-- Mot de passe -->
+  <div>
+    <label class="field-label">Mot de passe</label>
+    <div class="input-wrap">
+      <span class="material-icons-round input-icon-left">key</span>
+      <input type="password" class="clay-input has-right" placeholder="••••••••" id="pwd-input" />
+      <span class="material-icons-round input-icon-right" id="eye-btn">visibility</span>
+    </div>
+  </div>
+
+  <!-- Se souvenir / Oublie -->
+  <div class="row-mid">
+    <label class="check-label">
+      <input type="checkbox" class="clay-check" />
+      Se souvenir de moi
+    </label>
+    <a href="#" class="forgot">
+      <span class="material-icons-round">help_outline</span>
+      Mot de passe oublie
+    </a>
+  </div>
+
+  <!-- CTA -->
+  <button class="clay-btn" id="login-btn">
+    <span class="material-icons-round">login</span>
+    Se connecter
+  </button>
+
+  <!-- Signup -->
+  <p class="signup-txt">
+    <span class="material-icons-round">person_add</span>
+    Pas encore de compte ?
+    <a href="#">
+      Creer un compte
+      <span class="material-icons-round">arrow_forward</span>
+    </a>
+  </p>
+
+</div>
+
+<script>
+  /* Toggle password visibility */
+  const eyeBtn = document.getElementById('eye-btn');
+  const pwdInput = document.getElementById('pwd-input');
+  let visible = false;
+  eyeBtn.addEventListener('click', () => {
+    visible = !visible;
+    pwdInput.type = visible ? 'text' : 'password';
+    eyeBtn.textContent = visible ? 'visibility_off' : 'visibility';
+  });
+
+  /* Submit */
+  const loginBtn = document.getElementById('login-btn');
+  const toast    = document.getElementById('toast');
+
+  function shakeError(input) {
+    input.style.animation = 'none';
+    input.offsetHeight;
+    input.style.animation = 'shake 0.4s ease';
+  }
+
+  loginBtn.addEventListener('click', () => {
+    const email    = document.getElementById('email-input').value.trim();
+    const password = document.getElementById('pwd-input').value;
+
+    if (!email && !password) {
+      shakeError(document.getElementById('email-input'));
+      shakeError(document.getElementById('pwd-input'));
+      loginBtn.style.background = '#fca5a5';
+      loginBtn.style.boxShadow  = 'inset 6px 6px 14px rgba(0,0,0,0.2), inset -6px -6px 14px rgba(255,255,255,0.2)';
+      loginBtn.innerHTML = '<span class="material-icons-round">error_outline</span> Champs requis';
+      setTimeout(() => { loginBtn.style.background = ''; loginBtn.style.boxShadow = ''; loginBtn.innerHTML = '<span class="material-icons-round">login</span> Se connecter'; }, 2200);
+      return;
+    }
+    if (!email) {
+      shakeError(document.getElementById('email-input'));
+      loginBtn.style.background = '#fca5a5';
+      loginBtn.style.boxShadow  = 'inset 6px 6px 14px rgba(0,0,0,0.2), inset -6px -6px 14px rgba(255,255,255,0.2)';
+      loginBtn.innerHTML = '<span class="material-icons-round">error_outline</span> E-mail requis';
+      setTimeout(() => { loginBtn.style.background = ''; loginBtn.style.boxShadow = ''; loginBtn.innerHTML = '<span class="material-icons-round">login</span> Se connecter'; }, 2200);
+      return;
+    }
+    if (!password) {
+      shakeError(document.getElementById('pwd-input'));
+      loginBtn.style.background = '#fca5a5';
+      loginBtn.style.boxShadow  = 'inset 6px 6px 14px rgba(0,0,0,0.2), inset -6px -6px 14px rgba(255,255,255,0.2)';
+      loginBtn.innerHTML = '<span class="material-icons-round">error_outline</span> Mot de passe requis';
+      setTimeout(() => { loginBtn.style.background = ''; loginBtn.style.boxShadow = ''; loginBtn.innerHTML = '<span class="material-icons-round">login</span> Se connecter'; }, 2200);
+      return;
+    }
+
+    loginBtn.innerHTML = '<span class="material-icons-round">hourglass_top</span> Connexion en cours...';
+    setTimeout(() => {
+      loginBtn.innerHTML = '<span class="material-icons-round">check</span> Connecte';
+      loginBtn.style.background  = '#6ee7b7';
+      loginBtn.style.boxShadow   = '8px 8px 18px #4db896, -8px -8px 18px #fff, inset 4px 4px 10px rgba(255,255,255,0.4), inset -4px -4px 10px rgba(0,0,0,0.12)';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }, 1300);
+  });
+</script>
+</body>
+</html>
